@@ -1,0 +1,17 @@
+# Dependencies — never commit these
+node_modules/
+
+# Environment — NEVER commit this, set vars in your deployment platform
+.env
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build output (if any added later)
+dist/
+build/

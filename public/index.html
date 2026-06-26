@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Management Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+
+    <div class="topbar">
+      <h1>Dashboard</h1>
+      <button class="btn btn-danger" id="logoutBtn">Logout</button>
+    </div>
+
+    <nav id="mainNav">
+      <button data-section="dashboard">Dashboard</button>
+      <button data-section="departments">Departments</button>
+      <button data-section="sections">Sections</button>
+      <button data-section="faculties">Faculties</button>
+      <button data-section="subjects">Subjects</button>
+      <button data-section="timetable">Timetable</button>
+      <button data-section="facultySchedule">Faculty Schedules</button>
+    </nav>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="section active">
+      <div class="summary-cards">
+        <div class="card"><h2 id="deptCount">0</h2><p>Departments</p></div>
+        <div class="card"><h2 id="sectionCount">0</h2><p>Sections</p></div>
+        <div class="card"><h2 id="facultyCount">0</h2><p>Faculties</p></div>
+        <div class="card"><h2 id="subjectCount">0</h2><p>Subjects</p></div>
+      </div>
+    </div>
+
+    <!-- DEPARTMENTS -->
+    <div id="departments" class="section">
+      <h2>Department management</h2>
+      <div class="form-row">
+        <input type="text" id="departmentName" placeholder="Department name">
+        <button class="btn" id="addDeptBtn">Add department</button>
+      </div>
+      <table id="departmentTable">
+        <tr><th>#</th><th>Department name</th><th>Actions</th></tr>
+      </table>
+    </div>
+
+    <!-- SECTIONS -->
+    <div id="sections" class="section">
+      <h2>Section management</h2>
+      <div class="form-row">
+        <input type="text" id="sectionName" placeholder="e.g. CS-A">
+        <select id="sectionDept"></select>
+        <button class="btn" id="addSectionBtn">Add section</button>
+      </div>
+      <table id="sectionTable">
+        <tr><th>#</th><th>Section name</th><th>Department</th><th>Actions</th></tr>
+      </table>
+    </div>
+
+    <!-- FACULTIES -->
+    <div id="faculties" class="section">
+      <h2>Faculty management</h2>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="facultyName">Faculty name</label>
+          <input type="text" id="facultyName" placeholder="Full name">
+        </div>
+        <div class="form-field">
+          <label for="facultyDept">Home department</label>
+          <select id="facultyDept"></select>
+        </div>
+
+      </div>
+      <button class="btn" id="addFacultyBtn">Add faculty</button>
+      <div class="filter-row">
+        <label>Filter by department:</label>
+        <select id="facultyFilter"></select>
+      </div>
+      <table id="facultyTable">
+        <tr><th>#</th><th>Name</th><th>Home dept</th><th>Max/day</th><th>Max/week</th><th>Actions</th></tr>
+      </table>
+    </div>
+
+    <!-- SUBJECTS -->
+    <div id="subjects" class="section">
+      <h2>Subject management</h2>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="subjectName">Subject name</label>
+          <input type="text" id="subjectName" placeholder="Subject name">
+        </div>
+        <div class="form-field">
+          <label for="subjectDept">Department</label>
+          <select id="subjectDept"></select>
+        </div>
+        <div class="form-field">
+          <label for="subjectFaculty">Assign faculty <span class="hint">(any dept)</span></label>
+          <select id="subjectFaculty"></select>
+        </div>
+        <div class="form-field form-field-checkbox">
+          <label>
+            <input type="checkbox" id="subjectIsLab">
+            Lab subject <span class="hint">(3 consecutive periods)</span>
+          </label>
+        </div>
+      </div>
+      <button class="btn" id="addSubjectBtn">Add subject</button>
+      <div class="filter-row">
+        <label>Filter by department:</label>
+        <select id="subjectFilter"></select>
+      </div>
+      <table id="subjectTable">
+        <tr><th>#</th><th>Subject</th><th>Dept</th><th>Faculty <small>(home dept)</small></th><th>P/week</th><th>Lab</th><th>Actions</th></tr>
+      </table>
+    </div>
+
+    <!-- TIMETABLE -->
+    <div id="timetable" class="section">
+      <h2>Timetable</h2>
+      <div class="form-row">
+        <select id="timetableDept"></select>
+        <select id="timetableSection"></select>
+        <button class="btn btn-generate" id="generateTimetableBtn">⚡ Auto-generate</button>
+        <button class="btn" id="saveTimetableBtn">Save timetable</button>
+        <button class="btn" id="downloadTimetableBtn">Download</button>
+      </div>
+      <div id="timetableStatus"></div>
+      <div id="timetableTable"></div>
+    </div>
+
+    <!-- FACULTY SCHEDULES -->
+    <div id="facultySchedule" class="section">
+      <h2>Faculty schedules</h2>
+      <div id="facultySchedules"></div>
+    </div>
+
+  </div>
+
+  <!-- ── MODALS ──────────────────────────────────────────────────── -->
+
+  <!-- Edit Department -->
+  <div id="editDeptModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <h3>Edit department</h3>
+      <input type="hidden" id="editDeptId">
+      <label>Department name</label>
+      <input type="text" id="editDeptName">
+      <div class="modal-actions">
+        <button class="btn" id="updateDeptBtn">Save</button>
+        <button class="btn-secondary" id="closeEditDeptBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Section -->
+  <div id="editSectionModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <h3>Edit section</h3>
+      <input type="hidden" id="editSectionId">
+      <label>Section name</label>
+      <input type="text" id="editSectionName">
+      <label>Department</label>
+      <select id="editSectionDept"></select>
+      <div class="modal-actions">
+        <button class="btn" id="updateSectionBtn">Save</button>
+        <button class="btn-secondary" id="closeEditSectionBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Faculty -->
+  <div id="editFacultyModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <h3>Edit faculty</h3>
+      <input type="hidden" id="editFacultyId">
+      <label>Faculty name</label>
+      <input type="text" id="editFacultyName">
+      <label>Home department</label>
+      <select id="editFacultyDept"></select>
+
+      <div class="modal-actions">
+        <button class="btn" id="updateFacultyBtn">Save</button>
+        <button class="btn-secondary" id="closeEditFacultyBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Subject -->
+  <div id="editSubjectModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <h3>Edit subject</h3>
+      <input type="hidden" id="editSubjectId">
+      <input type="hidden" id="editSubjectDeptId">
+      <label>Subject name</label>
+      <input type="text" id="editSubjectName">
+      <label>Assign faculty <span class="hint">(any department)</span></label>
+      <select id="editSubjectFaculty"></select>
+      <label>
+        <input type="checkbox" id="editSubjectIsLab"> Lab subject
+      </label>
+      <div class="modal-actions">
+        <button class="btn" id="updateSubjectBtn">Save</button>
+        <button class="btn-secondary" id="closeEditSubjectBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
